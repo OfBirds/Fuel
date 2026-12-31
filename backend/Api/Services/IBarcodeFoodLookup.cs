@@ -2,14 +2,16 @@ namespace Api.Services;
 
 /// <summary>A food definition resolved from a product barcode via an external
 /// database (e.g. Open Food Facts). Values are per-gram so they slot directly into
-/// the <see cref="Models.Food"/> per-unit convention (default UoM = "g").</summary>
+/// the <see cref="Models.Food"/> per-unit convention (default UoM = "g").
+/// <see cref="Additives"/>: E-numbers, null when the source has no ingredient list.</summary>
 public record BarcodeMatch(
     string Name,
     double CaloriesPerGram,
     double? ProteinPerGram,
     double? CarbsPerGram,
     double? FatPerGram,
-    string Source);
+    string Source,
+    IReadOnlyList<string>? Additives = null);
 
 /// <summary>
 /// Resolves a numeric product barcode (EAN/UPC/GTIN) to an official food definition.

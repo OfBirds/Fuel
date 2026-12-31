@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Api.Config;
 using Microsoft.Extensions.Options;
 
@@ -9,7 +10,7 @@ namespace Api.Services;
 /// Maps per-100g nutrition to per-gram values. Time-boxed via the named HttpClient's
 /// resilience pipeline; any error/timeout/missing data → null (miss), never throws.
 /// </summary>
-public class OpenFoodFactsLookup : IBarcodeFoodLookup
+public partial class OpenFoodFactsLookup : IBarcodeFoodLookup
 {
     private readonly HttpClient _http;
     private readonly ILogger<OpenFoodFactsLookup> _logger;
@@ -68,7 +69,7 @@ public class OpenFoodFactsLookup : IBarcodeFoodLookup
             _logger.LogInformation("Barcode lookup {Barcode} → {Name} ({Kcal} kcal/100g, source={Source})",
                 barcode, name, kcal100, Source);
 
-            return new BarcodeMatch(name, cal, prot, carbs, fat, Source);
+            return new BarcodeMatch(name, cal, prot, carbs, fat, Source, ParseAdditives(product));
         }
         catch (Exception ex)
         {
@@ -78,6 +79,26 @@ public class OpenFoodFactsLookup : IBarcodeFoodLookup
             return null;
         }
     }
+
+    /// <summary>OFF's parsed additives, "en:e322i" → "E322i". Null without an ingredient
+    /// list: the tags are then merely absent, which must not read as "none".</summary>
+    private static List<string>? ParseAdditives(JsonElement product)
+    {
+        if (string.IsNullOrWhiteSpace(SafeString(product, "ingredients_text")))
+            return null;
+        if (!product.TryGetProperty("additives_tags", out var tags) || tags.ValueKind != JsonValueKind.Array)
+            return [];
+        return tags.EnumerateArray()
+            .Select(t => t.ValueKind == JsonValueKind.String ? t.GetString()! : "")
+            .Select(t => t[(t.IndexOf(':') + 1)..].ToLowerInvariant())
+            .Where(t => AdditiveTag().IsMatch(t)) // external data: keep only well-formed codes
+            .Select(t => "E" + t[1..])
+            .Distinct()
+            .ToList();
+    }
+
+    [GeneratedRegex(@"^e\d{3,4}[a-z]{0,3}$")]
+    private static partial Regex AdditiveTag();
 
     private static string? SafeString(JsonElement el, string prop) =>
         el.TryGetProperty(prop, out var v) ? v.GetString() : null;

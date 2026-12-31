@@ -5,6 +5,7 @@ import { useShowMacros } from '../hooks/useShowMacros';
 import { UnitSelect } from '../components/UnitSelect';
 import { NumberInput } from '../components/NumberInput';
 import { FoodAiAssist } from '../components/FoodAiAssist';
+import { AdditivesBreakdown } from '../components/Additives';
 import { refLabel, refQty } from '../lib/units';
 import '../styles/catalogue.css';
 
@@ -41,6 +42,7 @@ interface FoodDetail extends FoodItem {
   carbsPerUnit: number | null;
   fatPerUnit: number | null;
   ingredients: IngredientResponse[];
+  additives: string[] | null;
 }
 
 export interface FoodFormData {
@@ -81,6 +83,7 @@ function CataloguePage() {
   // Form state
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [additives, setAdditives] = useState<string[] | null>(null); // read-only, from the food
   const [form, setForm] = useState<FoodFormData>(emptyForm);
   const [ingredients, setIngredients] = useState<IngredientFormItem[]>([]);
   const [saving, setSaving] = useState(false);
@@ -158,6 +161,7 @@ function CataloguePage() {
 
   const startAdd = () => {
     setEditingId(null);
+    setAdditives(null);
     setForm(emptyForm);
     setIngredients([]);
     setFormError(null);
@@ -171,6 +175,7 @@ function CataloguePage() {
       if (!res.ok) return;
       const f = (await res.json()) as FoodDetail;
       setEditingId(id);
+      setAdditives(f.additives ?? null);
       const rq = refQty(f.defaultUoM);
       setForm({
         name: f.name, defaultUoM: f.defaultUoM,
@@ -447,6 +452,8 @@ function CataloguePage() {
               </div>
             </>
           )}
+
+          <AdditivesBreakdown codes={additives} />
 
           {/* Ingredients */}
           <div className="ingredients-section">

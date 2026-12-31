@@ -347,7 +347,8 @@ public class FoodDedupService(
             {
                 f.Id, f.Name, f.NormalizedName, f.DefaultUoM,
                 f.CaloriesPerUnit, f.ProteinPerUnit, f.CarbsPerUnit, f.FatPerUnit,
-                f.Barcode, f.IconRef, f.CreatedAtUtc, f.UpdatedAtUtc,
+                f.Barcode, f.Additives, f.AdditivesCheckedAtUtc,
+                f.IconRef, f.CreatedAtUtc, f.UpdatedAtUtc,
             })
             .ToListAsync(ct);
 

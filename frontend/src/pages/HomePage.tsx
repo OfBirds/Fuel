@@ -3,6 +3,7 @@ import { apiFetch } from '../lib/api';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { saveShowMacros } from '../lib/storage';
+import { AdditivesMark } from '../components/Additives';
 import '../styles/dayview.css';
 
 interface EntryItem {
@@ -19,6 +20,7 @@ interface EntryItem {
   fat: number | null;
   source: string;
   aiConfidence: number | null;
+  additives: string[] | null;
 }
 
 interface PrefsResponse {
@@ -215,6 +217,7 @@ function HomePage() {
                       <div className="entry-row-name">{entry.foodName}</div>
                       <div className="entry-row-qty">{entry.quantity} {entry.uoM}</div>
                     </div>
+                    <AdditivesMark codes={entry.additives} />
                     {isSnack && (
                       <span className="entry-row-time" title="Logged at">{formatTime(entry.intakeAtUtc)}</span>
                     )}

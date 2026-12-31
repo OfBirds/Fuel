@@ -1,0 +1,52 @@
+/* Additives. Diary mark: the same pill as .food-card-badge; the details live on the
+   food's edit form. */
+.additives-mark {
+  flex: none;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid var(--border); /* the neutral fill alone vanishes on dark cards */
+  background: var(--neutral);
+  color: var(--text-light);
+}
+
+/* Flagged: amber with fixed dark text (--text turns light in dark mode and would fade). */
+.additives-mark.flagged,
+.additives-flag {
+  background: var(--warning);
+  border-color: var(--warning);
+  color: #1F2433;
+}
+
+.additives-flag {
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.additives-list {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.additives-code {
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+
+.additives-note {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--text-light);
+}
+
+.additives-section .settings-muted {
+  font-size: 0.8rem;
+}

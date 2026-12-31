@@ -23,6 +23,8 @@ flock's rules:
   by hand. Every estimate is shown for you to tweak before you save it.
 * *Scan barcodes* — point your phone at a grocery barcode and Indigo Swallow
   pulls the official product from https://world.openfoodfacts.org[Open Food Facts].
+  Its E-numbers come along: the diary marks such foods with an *E* (*E!* when one is
+  EU-restricted or debated), and the food's edit form lists them, each flag with its source.
 * *Day view* — everything you logged that day, grouped by meal (breakfast,
   lunch, dinner, snacks) with per-item and per-meal times and a running calorie
   total against your daily goal.

@@ -59,6 +59,23 @@ describe('HomePage', () => {
     });
   });
 
+  it("marks an entry whose food lists additives — only the mark, the breakdown is the food form's", async () => {
+    mockFetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => [
+          { id: '1', foodId: 'f1', foodName: 'Salama', intakeAtUtc: '2026-06-14T08:00:00Z', mealType: 'Breakfast', quantity: 50, uoM: 'g', calories: 200, protein: null, carbs: null, fat: null, source: 'Manual', aiConfidence: null, additives: ['E330', 'E250'] },
+          { id: '2', foodId: null, foodName: 'Eggs', intakeAtUtc: '2026-06-14T09:00:00Z', mealType: 'Breakfast', quantity: 2, uoM: 'piece', calories: 160, protein: null, carbs: null, fat: null, source: 'Manual', aiConfidence: null, additives: null },
+        ],
+      })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ notifyReleases: true, dailyCalorieGoal: 2000 }) });
+
+    renderHomePage();
+    expect(await screen.findByRole('img', { name: 'Flagged additives: E250' })).toHaveTextContent('E!');
+    expect(screen.getAllByRole('img', { name: /additives/i })).toHaveLength(1);
+    expect(screen.queryByText('EU-restricted')).toBeNull();
+  });
+
   it('shows total vs goal progress', async () => {
     const entries = [
       { id: '1', foodId: null, foodName: 'Eggs', intakeAtUtc: '2026-06-14T08:00:00Z', mealType: 'Breakfast', quantity: 2, uoM: 'piece', calories: 160, protein: 12, carbs: 2, fat: 10, source: 'Manual', aiConfidence: null },
