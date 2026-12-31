@@ -34,6 +34,28 @@ public class EntryControllerTests : IDisposable
 
     public void Dispose() => _db.Dispose();
 
+    // ── Day view ──
+
+    [Fact]
+    public async Task GetEntries_CarriesTheFoodsAdditives()
+    {
+        _db.Foods.Single(f => f.Id == _foodId).Additives = ["E250"];
+        _db.FoodEntries.Add(new FoodEntry
+        {
+            UserId = _userId, FoodId = _foodId, FoodName = "Chicken Breast",
+            IntakeAtUtc = new DateTime(2026, 12, 31, 12, 0, 0, DateTimeKind.Utc),
+            MealType = MealType.Lunch, Quantity = 100, UoM = "g", Calories = 165,
+        });
+        _db.SaveChanges();
+        _db.ChangeTracker.Clear(); // the query itself must load the food
+
+        var result = await _controller.GetEntries(_userId, null, null, "2026-12-31", CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        var entry = Assert.Single(Assert.IsType<List<EntryResponse>>(ok.Value));
+        Assert.Equal(new[] { "E250" }, entry.Additives);
+    }
+
     // ── Create ──
 
     [Fact]

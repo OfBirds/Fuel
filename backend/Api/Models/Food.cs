@@ -21,6 +21,15 @@ public class Food
     /// hand-entered / AI-created foods.</summary>
     public string? Barcode { get; set; }
 
+    /// <summary>E-numbers Open Food Facts lists for the product (e.g. "E330", "E322i").
+    /// Null = unknown: not a barcode food, or OFF has no ingredient list for it.
+    /// Empty = OFF parsed the ingredients and found none.</summary>
+    public List<string>? Additives { get; set; }
+
+    /// <summary>When OFF was asked for <see cref="Additives"/>. Null on barcode foods cached
+    /// before additives were kept; <see cref="Services.AdditivesBackfillService"/> fills those.</summary>
+    public DateTime? AdditivesCheckedAtUtc { get; set; }
+
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
 

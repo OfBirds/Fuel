@@ -398,6 +398,7 @@ public class FoodController(AppDbContext db, IFoodService foodService) : Control
         CarbsPerUnit = f.CarbsPerUnit,
         FatPerUnit = f.FatPerUnit,
         IconRef = f.IconRef,
+        Additives = f.Additives,
         CreatedAtUtc = f.CreatedAtUtc,
         UpdatedAtUtc = f.UpdatedAtUtc,
         Ingredients = f.Ingredients.Select(fi => new IngredientResponse

@@ -71,6 +71,8 @@ public partial class BarcodeController(
                 CarbsPerUnit = match.CarbsPerGram,
                 FatPerUnit = match.FatPerGram,
                 Barcode = code,
+                Additives = match.Additives?.ToList(),
+                AdditivesCheckedAtUtc = DateTime.UtcNow,
             };
             db.Foods.Add(food);
 

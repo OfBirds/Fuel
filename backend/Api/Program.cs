@@ -261,6 +261,7 @@ builder.Services.AddHttpClient("barcode", c => c.Timeout = Timeout.InfiniteTimeS
         b.AddTimeout(TimeSpan.FromSeconds(Math.Max(1, barcodeTimeout)));
     });
 builder.Services.AddSingleton<IBarcodeFoodLookup, OpenFoodFactsLookup>();
+builder.Services.AddHostedService<AdditivesBackfillService>();
 
 var app = builder.Build();
 

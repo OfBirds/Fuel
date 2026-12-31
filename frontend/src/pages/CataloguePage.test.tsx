@@ -68,6 +68,24 @@ describe('CataloguePage', () => {
     });
   });
 
+  it("lists a food's additives on its edit form, flagged ones with their note", async () => {
+    const salama = { id: 'f1', name: 'Salama', defaultUoM: 'g', caloriesPerUnit: 4, ingredientCount: 0, isComposite: false, ponder: 100, usageCount: null, lastUsedAtUtc: null };
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [salama] });
+    renderCatalogue();
+    await waitFor(() => expect(screen.getByLabelText('Edit Salama')).toBeInTheDocument());
+
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ ...salama, proteinPerUnit: null, carbsPerUnit: null, fatPerUnit: null, ingredients: [], additives: ['E330', 'E250'] }),
+    });
+    await userEvent.click(screen.getByLabelText('Edit Salama'));
+
+    await waitFor(() => expect(screen.getByText('Additives')).toBeInTheDocument());
+    expect(screen.getByText('E330')).toBeInTheDocument();
+    expect(screen.getByText('E250')).toBeInTheDocument();
+    expect(screen.getByText('EU-restricted')).toBeInTheDocument();
+  });
+
   it('shows add food form when clicking Add Food', async () => {
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [] });
 

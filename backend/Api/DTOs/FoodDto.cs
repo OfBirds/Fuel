@@ -30,6 +30,8 @@ public class FoodResponse
     public DateTime UpdatedAtUtc { get; set; }
     public List<IngredientResponse> Ingredients { get; set; } = [];
     public bool IsComposite { get; set; }
+    /// <summary>E-numbers from Open Food Facts; null = unknown, empty = none listed.</summary>
+    public List<string>? Additives { get; set; }
 }
 
 public class IngredientResponse

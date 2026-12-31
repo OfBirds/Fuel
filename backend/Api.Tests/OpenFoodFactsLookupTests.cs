@@ -57,6 +57,26 @@ public class OpenFoodFactsLookupTests
         Assert.Equal(0.575, match.CarbsPerGram);      // 57.5 ÷ 100
         Assert.Equal(0.306, match.FatPerGram);        // 30.6 ÷ 100
         Assert.Equal("OpenFoodFacts", match.Source);
+        Assert.Null(match.Additives); // no ingredient list → unknown, not "none"
+    }
+
+    /// <summary>With an ingredient list, additive tags become E-numbers: prefix dropped,
+    /// case normalised, duplicates and malformed tags removed; no tags → none.</summary>
+    [Fact]
+    public async Task Lookup_WithIngredientList_ParsesAdditives()
+    {
+        var match = await CreateLookup(new StubHandler(HttpStatusCode.OK, """
+        {"status":1,"product":{"product_name":"Salama","ingredients_text":"pork, salt, E250",
+          "additives_tags":["en:e250","en:e322i","en:e250","en:not-an-additive"],
+          "nutriments":{"energy-kcal_100g":400}}}
+        """)).LookupAsync("000", CancellationToken.None);
+        Assert.Equal(new[] { "E250", "E322i" }, match!.Additives);
+
+        var none = await CreateLookup(new StubHandler(HttpStatusCode.OK, """
+        {"status":1,"product":{"product_name":"Water","ingredients_text":"water",
+          "nutriments":{"energy-kcal_100g":0}}}
+        """)).LookupAsync("000", CancellationToken.None);
+        Assert.Empty(none!.Additives!);
     }
 
     /// <summary>status != 1 → null.</summary>

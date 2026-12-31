@@ -45,6 +45,7 @@ public class EntryController(AppDbContext db) : ControllerBase
         }
 
         var entries = await db.FoodEntries
+            .Include(e => e.Food) // its additives drive the diary's E mark
             .Where(e => e.UserId == userId && e.IntakeAtUtc >= startUtc && e.IntakeAtUtc < endUtc)
             .OrderBy(e => e.IntakeAtUtc)
             .Select(e => ToResponse(e))
@@ -325,5 +326,6 @@ public class EntryController(AppDbContext db) : ControllerBase
         Fat = e.Fat,
         Source = e.Source.ToString(),
         AiConfidence = e.AiConfidence,
+        Additives = e.Food?.Additives,
     };
 }

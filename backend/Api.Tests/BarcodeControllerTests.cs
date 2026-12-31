@@ -21,7 +21,7 @@ public class BarcodeControllerTests : IDisposable
     private readonly BarcodeController _controller;
 
     private static readonly BarcodeMatch Nutella = new(
-        "Nutella", 5.39, 0.063, 0.575, 0.306, "Test");
+        "Nutella", 5.39, 0.063, 0.575, 0.306, "Test", ["E322i"]);
 
     public BarcodeControllerTests()
     {
@@ -84,6 +84,8 @@ public class BarcodeControllerTests : IDisposable
         Assert.Equal("Nutella", ok.Food!.Name);
         Assert.Equal("g", ok.Food.DefaultUoM);
         Assert.Equal(5.39, ok.Food.CaloriesPerUnit);
+        Assert.Equal(new[] { "E322i" }, ok.Food.Additives);
+        Assert.NotNull(_db.Foods.Single().AdditivesCheckedAtUtc); // no startup backfill needed
         Assert.Equal("3017620422003", _db.Foods.Single().Barcode);
     }
 

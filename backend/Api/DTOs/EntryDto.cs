@@ -15,6 +15,9 @@ public class EntryResponse
     public double? Fat { get; set; }
     public required string Source { get; set; }
     public double? AiConfidence { get; set; }
+    /// <summary>The food's E-numbers (see <see cref="FoodResponse.Additives"/>); null when
+    /// unknown or the food is gone.</summary>
+    public List<string>? Additives { get; set; }
 }
 
 public class CreateEntryRequest
